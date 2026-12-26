@@ -8,18 +8,18 @@ namespace Roslynator.Rename;
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 internal readonly struct SymbolData
 {
-    public SymbolData(ISymbol symbol, string? id, DocumentId documentId)
+    public SymbolData(ISymbol symbol, string? id, IdentifierPath identifierPath)
     {
         Symbol = symbol;
         Id = id;
-        DocumentId = documentId;
+        IdentifierPath = identifierPath;
     }
 
     public ISymbol Symbol { get; }
 
     public string? Id { get; }
 
-    public DocumentId DocumentId { get; }
+    public IdentifierPath IdentifierPath { get; }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
     private string DebuggerDisplay => (Symbol is not null) ? $"{Symbol.Name}  {Id}" : "Uninitialized";
