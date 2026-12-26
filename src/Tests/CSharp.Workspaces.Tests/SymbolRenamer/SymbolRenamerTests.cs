@@ -89,10 +89,12 @@ class C
             metadataReferences: CSharpTestOptions.Default.MetadataReferences));
         Document document = workspace.AddDocument(project.Id, "Test.cs", SourceText.From(source));
 
+        var names = new Dictionary<string, string>() { ["item"] = "element" };
+
         await SymbolRenamer.RenameSymbolsAsync(
             document.Project,
             symbol => symbol is ILocalSymbol { Name: "item" },
-            _ => "element",
+            symbol => names[symbol.Name],
             new SymbolRenamerOptions() { SkipTypes = true, SkipMembers = true });
 
         Assert.Equal(source.Replace("item", "element"), (await workspace.CurrentSolution.GetDocument(document.Id).GetTextAsync()).ToString());
@@ -164,10 +166,12 @@ class C
             metadataReferences: CSharpTestOptions.Default.MetadataReferences));
         Document document = workspace.AddDocument(project.Id, "Test.cs", SourceText.From(source));
 
+        var names = new Dictionary<string, string>() { ["item"] = "element" };
+
         await SymbolRenamer.RenameSymbolsAsync(
             document.Project,
             symbol => symbol is ILocalSymbol { Name: "item" },
-            _ => "element",
+            symbol => names[symbol.Name],
             new SymbolRenamerOptions() { SkipTypes = true, SkipMembers = true });
 
         Assert.Equal(source.Replace("item", "element"), (await workspace.CurrentSolution.GetDocument(document.Id).GetTextAsync()).ToString());
@@ -440,10 +444,12 @@ class C
     private int handler = 1;
 }
 ";
+        var names = new Dictionary<string, string>() { ["event"] = "handler" };
+
         string[] results = await RenameDocumentsAsync(
             [source],
             symbol => symbol.Kind == SymbolKind.Field,
-            _ => "handler",
+            symbol => names[symbol.Name],
             new SymbolRenamerOptions() { SkipTypes = true, SkipLocals = true });
 
         Assert.Equal(expected, Assert.Single(results));
@@ -640,10 +646,12 @@ class C
     }
 }
 ";
+        var names = new Dictionary<string, string>() { ["a"] = "same", ["b"] = "same", ["c"] = "same" };
+
         string[] results = await RenameDocumentsAsync(
             [source],
             symbol => symbol.Kind == SymbolKind.Local,
-            _ => "same",
+            symbol => names[symbol.Name],
             new SymbolRenamerOptions() { SkipTypes = true, SkipMembers = true, CompilationErrorResolution = CompilationErrorResolution.Skip });
 
         Assert.Equal(expected, Assert.Single(results));
@@ -673,15 +681,15 @@ class C
 
 class C
 {
-    void For(int b) { }
-    void For(string c) { }
-    void For(int b, int c) { }
+    void Fop(int b) { }
+    void Fop(string c) { }
+    void Fop(int b, int c) { }
 
     void Use()
     {
-        For(1);
-        For("x");
-        For(1, 2);
+        Fop(1);
+        Fop("x");
+        Fop(1, 2);
     }
 }
 
